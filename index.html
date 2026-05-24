@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Liga Voley Chiloé 2026</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: #1a3a5c; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+
+// ============================================================
+// DATOS INICIALES
+// ============================================================
+const CATEGORIAS = {
+  damas: [
+    { id: "d-u12", nombre: "U12 Damas", rama: "Damas", formato: "todos_contra_todos" },
+    { id: "d-u14", nombre: "U14 Damas", rama: "Damas", formato: "grupos" },
+    { id: "d-u16", nombre: "U16 Damas", rama: "Damas", formato: "todos_contra_todos" },
+    { id: "d-u18", nombre: "U18 Damas", rama: "Damas", formato: "todos_contra_todos" },
+    { id: "d-tc", nombre: "Todo Competidor Damas", rama: "Damas", formato: "ida_vuelta" },
+  ],
+  varones: [
+    { id: "v-u18", nombre: "U18 Varones", rama: "Varones", formato: "ida_vuelta" },
+    { id: "v-tc", nombre: "Todo Competidor Varones", rama: "Varones", formato: "ida_vuelta" },
+  ],
+};
+
+const EQUIPOS_INICIALES = {
+  "d-u12": [
+    "Caleuche","Cahuala","Kimun","Voleibol Ancud","Achao Voley","Voley Castro",
+    "Kimun Proyección","Tres Pisos","Jaguares","Dalca Voley","Kimun Formación",
+    "Volley Castro Proyección","Tenkai","Dalca Voley Proyección"
+  ],
+  "d-u14": [
+    "Jaguares","Tres Pisos","Dalca Voley Formativo","Cahuala","RG Queilen",
+    "Vol. Ancud Proyección","Dalca Voley","Kimun Proyección","Tres Pisos Proyección",
+    "Tenkai","Caleuche","Kimun Formativo","Kimun","Dalca Voley Proyección",
+    "Quellon Voleibol","Voleibol Ancud","Volley Castro","Tenkay Proyección"
+  ],
+  "d-u16": [
+    "Caleuche","Phoenix Quellon","Kimun","Voleibol Ancud","Dafo Osorno","Voley Castro",
+    "Tenkai","Tres Pisos","Team Chiloé","Achao Voley","Dalca Voley",
+    "Voleibol Ancud Proyección","Kimun Proyección","Voley Castro Proyección"
+  ],
+  "d-u18": [
+    "Cahuala","Voleibol Ancud","Volley Castro","Volley Castro Proy.","RG Queilen",
+    "Achao Voley","Kimun Quellon","Team Chiloé","Dalca Voley","Tres Pisos Chonchi"
+  ],
+  "d-tc": [
+    "Voleibol Ancud","Team Chiloé","Tenkai","Tres Pisos","Dalca Voley","Jaguares"
+  ],
+  "v-u18": [
+    "Scorpion","Cahuala","Kimun","Achao Voley","Tres Pisos","Dalca Voley"
+  ],
+  "v-tc": [
+    "Jaguares","Achao Voley","Kimun","Team Chiloé","Scorpion","Tenkai","Tres Pisos"
+  ],
+};
+
+const GRUPOS_U14 = {
+  A: ["Jaguares","Tres Pisos","Dalca Voley Formativo"],
+  B: ["Cahuala","RG Queilen","Vol. Ancud Proyección"],
+  C: ["Dalca Voley","Kimun Proyección","Tres Pisos Proyección"],
+  D: ["Tenkai","Caleuche","Kimun Formativo"],
+  E: ["Kimun","Dalca Voley Proyección","Quellon Voleibol"],
+  F: ["Voleibol Ancud","Volley Castro","Tenkay Proyección"],
+};
+
+const PARTIDOS_INICIALES = [
+  // U12 Damas - Fecha 1 - 30 Mayo
+  { id:"p1", categoriaId:"d-u12", fecha:"2026-05-30", hora:"10:00", sede:"Gimnasio Achao", local:"Achao Voley", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"p2", categoriaId:"d-u12", fecha:"2026-05-30", hora:"11:15", sede:"Gimnasio Achao", local:"Volley Castro Proyección", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"p3", categoriaId:"d-u12", fecha:"2026-05-30", hora:"12:30", sede:"Gimnasio Achao", local:"Kimun Proyección", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"p4", categoriaId:"d-u12", fecha:"2026-05-30", hora:"13:45", sede:"Gimnasio Achao", local:"Kimun Proyección", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"p5", categoriaId:"d-u12", fecha:"2026-05-30", hora:"15:00", sede:"Gimnasio Achao", local:"Dalca Voley Proyección", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"p6", categoriaId:"d-u12", fecha:"2026-05-30", hora:"16:15", sede:"Gimnasio Achao", local:"Kimun Proyección", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"p7", categoriaId:"d-u12", fecha:"2026-05-30", hora:"17:30", sede:"Gimnasio Achao", local:"Dalca Voley", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"p8", categoriaId:"d-u12", fecha:"2026-05-30", hora:"18:45", sede:"Gimnasio Achao", local:"Kimun Formación", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"p9", categoriaId:"d-u12", fecha:"2026-05-30", hora:"10:00", sede:"Gimnasio Colegio Cahuala", local:"Cahuala", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"p10", categoriaId:"d-u12", fecha:"2026-05-30", hora:"11:15", sede:"Gimnasio Colegio Cahuala", local:"Caleuche", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"p11", categoriaId:"d-u12", fecha:"2026-05-30", hora:"12:30", sede:"Gimnasio Colegio Cahuala", local:"Voleibol Ancud", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"p12", categoriaId:"d-u12", fecha:"2026-05-30", hora:"13:45", sede:"Gimnasio Colegio Cahuala", local:"Caleuche", visita:"Cahuala", resultado:null, arbitro:"" },
+  { id:"p13", categoriaId:"d-u12", fecha:"2026-05-30", hora:"15:00", sede:"Gimnasio Colegio Cahuala", local:"Tres Pisos", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"p14", categoriaId:"d-u12", fecha:"2026-05-30", hora:"16:15", sede:"Gimnasio Colegio Cahuala", local:"Tenkai", visita:"Caleuche", resultado:null, arbitro:"" },
+  { id:"p15", categoriaId:"d-u12", fecha:"2026-05-30", hora:"17:30", sede:"Gimnasio Colegio Cahuala", local:"Voleibol Ancud", visita:"Cahuala", resultado:null, arbitro:"" },
+  { id:"p16", categoriaId:"d-u12", fecha:"2026-05-30", hora:"18:45", sede:"Gimnasio Colegio Cahuala", local:"Tres Pisos", visita:"Cahuala", resultado:null, arbitro:"" },
+  // U14 Damas - Fase Clasificatoria - 31 Mayo
+  { id:"p17", categoriaId:"d-u14", fecha:"2026-05-31", hora:"10:00", sede:"Gimnasio Polideportivo Castro A", local:"Cahuala", visita:"RG Queilen", grupo:"GA", resultado:null, arbitro:"" },
+  { id:"p18", categoriaId:"d-u14", fecha:"2026-05-31", hora:"11:15", sede:"Gimnasio Polideportivo Castro A", local:"Tres Pisos", visita:"Dalca Voley Formativo", grupo:"GB", resultado:null, arbitro:"" },
+  { id:"p19", categoriaId:"d-u14", fecha:"2026-05-31", hora:"12:30", sede:"Gimnasio Polideportivo Castro A", local:"Vol. Ancud Proyección", visita:"RG Queilen", grupo:"GA", resultado:null, arbitro:"" },
+  { id:"p20", categoriaId:"d-u14", fecha:"2026-05-31", hora:"13:45", sede:"Gimnasio Polideportivo Castro A", local:"Jaguares", visita:"Dalca Voley Formativo", grupo:"GB", resultado:null, arbitro:"" },
+  { id:"p21", categoriaId:"d-u14", fecha:"2026-05-31", hora:"15:00", sede:"Gimnasio Polideportivo Castro A", local:"Cahuala", visita:"Vol. Ancud Proyección", grupo:"GA", resultado:null, arbitro:"" },
+  { id:"p22", categoriaId:"d-u14", fecha:"2026-05-31", hora:"16:15", sede:"Gimnasio Polideportivo Castro A", local:"Jaguares", visita:"Tres Pisos", grupo:"GB", resultado:null, arbitro:"" },
+  { id:"p23", categoriaId:"d-u14", fecha:"2026-05-31", hora:"17:30", sede:"Gimnasio Polideportivo Castro A", local:"2° Grupo A", visita:"2° Grupo B", grupo:"DEF", resultado:null, arbitro:"" },
+  { id:"p24", categoriaId:"d-u14", fecha:"2026-05-31", hora:"10:00", sede:"Gimnasio Polideportivo Castro B", local:"Dalca Voley", visita:"Tres Pisos Proyección", grupo:"GC", resultado:null, arbitro:"" },
+  { id:"p25", categoriaId:"d-u14", fecha:"2026-05-31", hora:"11:15", sede:"Gimnasio Polideportivo Castro B", local:"Tenkai", visita:"Kimun Formativo", grupo:"GD", resultado:null, arbitro:"" },
+  { id:"p26", categoriaId:"d-u14", fecha:"2026-05-31", hora:"12:30", sede:"Gimnasio Polideportivo Castro B", local:"Kimun Proyección", visita:"Tres Pisos Proyección", grupo:"GC", resultado:null, arbitro:"" },
+  { id:"p27", categoriaId:"d-u14", fecha:"2026-05-31", hora:"13:45", sede:"Gimnasio Polideportivo Castro B", local:"Caleuche", visita:"Kimun Formativo", grupo:"GD", resultado:null, arbitro:"" },
+  { id:"p28", categoriaId:"d-u14", fecha:"2026-05-31", hora:"15:00", sede:"Gimnasio Polideportivo Castro B", local:"Dalca Voley", visita:"Kimun Proyección", grupo:"GC", resultado:null, arbitro:"" },
+  { id:"p29", categoriaId:"d-u14", fecha:"2026-05-31", hora:"16:15", sede:"Gimnasio Polideportivo Castro B", local:"Tenkai", visita:"Caleuche", grupo:"GD", resultado:null, arbitro:"" },
+  { id:"p30", categoriaId:"d-u14", fecha:"2026-05-31", hora:"17:30", sede:"Gimnasio Polideportivo Castro B", local:"2° Grupo C", visita:"2° Grupo D", grupo:"DEF", resultado:null, arbitro:"" },
+  { id:"p31", categoriaId:"d-u14", fecha:"2026-06-07", hora:"10:00", sede:"Gimnasio", local:"Volley Castro", visita:"Tenkay Proyección", grupo:"GF", resultado:null, arbitro:"" },
+  { id:"p32", categoriaId:"d-u14", fecha:"2026-06-07", hora:"11:15", sede:"Gimnasio", local:"Kimun", visita:"Dalca Voley Proyección", grupo:"GE", resultado:null, arbitro:"" },
+  { id:"p33", categoriaId:"d-u14", fecha:"2026-06-07", hora:"12:30", sede:"Gimnasio", local:"Voleibol Ancud", visita:"Tenkay Proyección", grupo:"GF", resultado:null, arbitro:"" },
+  { id:"p34", categoriaId:"d-u14", fecha:"2026-06-07", hora:"13:45", sede:"Gimnasio", local:"Dalca Voley Proyección", visita:"Quellon Voleibol", grupo:"GE", resultado:null, arbitro:"" },
+  { id:"p35", categoriaId:"d-u14", fecha:"2026-06-07", hora:"15:00", sede:"Gimnasio", local:"Volley Castro", visita:"Voleibol Ancud", grupo:"GF", resultado:null, arbitro:"" },
+  { id:"p36", categoriaId:"d-u14", fecha:"2026-06-07", hora:"16:15", sede:"Gimnasio", local:"Kimun", visita:"Quellon Voleibol", grupo:"GE", resultado:null, arbitro:"" },
+  { id:"p37", categoriaId:"d-u14", fecha:"2026-06-07", hora:"17:30", sede:"Gimnasio", local:"2° Grupo E", visita:"2° Grupo F", grupo:"DEF", resultado:null, arbitro:"" },
+  // U16 Damas - Fecha 1 - 6 Junio
+  { id:"p38", categoriaId:"d-u16", fecha:"2026-06-06", hora:"10:00", sede:"Gimnasio Fiscal de Achao", local:"Team Chiloé", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"p39", categoriaId:"d-u16", fecha:"2026-06-06", hora:"11:15", sede:"Gimnasio Fiscal de Achao", local:"Achao Voley", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"p40", categoriaId:"d-u16", fecha:"2026-06-06", hora:"12:30", sede:"Gimnasio Fiscal de Achao", local:"Voley Castro Proyección", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"p41", categoriaId:"d-u16", fecha:"2026-06-06", hora:"13:45", sede:"Gimnasio Fiscal de Achao", local:"Phoenix Quellon", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"p42", categoriaId:"d-u16", fecha:"2026-06-06", hora:"15:00", sede:"Gimnasio Fiscal de Achao", local:"Achao Voley", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"p43", categoriaId:"d-u16", fecha:"2026-06-06", hora:"16:15", sede:"Gimnasio Fiscal de Achao", local:"Team Chiloé", visita:"Phoenix Quellon", resultado:null, arbitro:"" },
+  { id:"p44", categoriaId:"d-u16", fecha:"2026-06-06", hora:"17:30", sede:"Gimnasio Fiscal de Achao", local:"Voley Castro Proyección", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"p45", categoriaId:"d-u16", fecha:"2026-06-06", hora:"18:45", sede:"Gimnasio Fiscal de Achao", local:"Achao Voley", visita:"Phoenix Quellon", resultado:null, arbitro:"" },
+  { id:"p46", categoriaId:"d-u16", fecha:"2026-06-06", hora:"10:00", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Voleibol Ancud Proyección", visita:"Caleuche", resultado:null, arbitro:"" },
+  { id:"p47", categoriaId:"d-u16", fecha:"2026-06-06", hora:"11:15", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Voleibol Ancud", visita:"Dafo Osorno", resultado:null, arbitro:"" },
+  { id:"p48", categoriaId:"d-u16", fecha:"2026-06-06", hora:"12:30", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Voleibol Ancud Proyección", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"p49", categoriaId:"d-u16", fecha:"2026-06-06", hora:"13:45", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Dalca Voley", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"p50", categoriaId:"d-u16", fecha:"2026-06-06", hora:"15:00", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Dafo Osorno", visita:"Caleuche", resultado:null, arbitro:"" },
+  { id:"p51", categoriaId:"d-u16", fecha:"2026-06-06", hora:"16:15", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Caleuche", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"p52", categoriaId:"d-u16", fecha:"2026-06-06", hora:"17:30", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Dafo Osorno", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"p53", categoriaId:"d-u16", fecha:"2026-06-06", hora:"18:45", sede:"Gimnasio Ex Escuela Fátima Ancud", local:"Caleuche", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  // ── FIXTURES GENERADOS (Fechas correlativas - sede por confirmar) ──
+  { id:"px100", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Kimun", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px101", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Kimun", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px102", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px103", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Kimun", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px104", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px105", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Achao Voley", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px106", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px107", categoriaId:"d-u12", fechaNum:2, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Tres Pisos", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px108", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Kimun Formación", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px109", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px110", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px111", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Dalca Voley", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px112", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px113", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px114", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"Cahuala", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px115", categoriaId:"d-u12", fechaNum:3, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"Cahuala", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px116", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Kimun Proyección", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px117", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Tenkai", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px118", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px119", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px120", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Voley Castro", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px121", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px122", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"17:30", sede:"Por confirmar - Ancud", local:"Voley Castro", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px123", categoriaId:"d-u12", fechaNum:4, fecha:null, hora:"18:45", sede:"Por confirmar - Ancud", local:"Achao Voley", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px124", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"10:00", sede:"Por confirmar - Quellón", local:"Jaguares", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px125", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"11:15", sede:"Por confirmar - Quellón", local:"Jaguares", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px126", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"12:30", sede:"Por confirmar - Quellón", local:"Achao Voley", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px127", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"13:45", sede:"Por confirmar - Quellón", local:"Caleuche", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px128", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"15:00", sede:"Por confirmar - Quellón", local:"Achao Voley", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px129", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"16:15", sede:"Por confirmar - Quellón", local:"Caleuche", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px130", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"17:30", sede:"Por confirmar - Quellón", local:"Caleuche", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px131", categoriaId:"d-u12", fechaNum:5, fecha:null, hora:"18:45", sede:"Por confirmar - Quellón", local:"Cahuala", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px132", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"10:00", sede:"Por confirmar - Chonchi", local:"Cahuala", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px133", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"11:15", sede:"Por confirmar - Chonchi", local:"Voleibol Ancud", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px134", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"12:30", sede:"Por confirmar - Chonchi", local:"Cahuala", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px135", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"13:45", sede:"Por confirmar - Chonchi", local:"Voleibol Ancud", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px136", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"15:00", sede:"Por confirmar - Chonchi", local:"Cahuala", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px137", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"16:15", sede:"Por confirmar - Chonchi", local:"Kimun Proyección", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px138", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"17:30", sede:"Por confirmar - Chonchi", local:"Tres Pisos", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px139", categoriaId:"d-u12", fechaNum:6, fecha:null, hora:"18:45", sede:"Por confirmar - Chonchi", local:"Dalca Voley", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px140", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Jaguares", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px141", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Kimun", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px142", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px143", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px144", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Jaguares", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px145", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px146", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Kimun", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px147", categoriaId:"d-u12", fechaNum:7, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px148", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Kimun Formación", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px149", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Volley Castro Proyección", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px150", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Kimun", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px151", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px152", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Kimun", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px153", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Kimun", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px154", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"Voleibol Ancud", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px155", categoriaId:"d-u12", fechaNum:8, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"Voleibol Ancud", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px156", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Cahuala", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px157", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Achao Voley", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px158", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Caleuche", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px159", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Achao Voley", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px160", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Caleuche", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px161", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Caleuche", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px162", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"17:30", sede:"Por confirmar - Ancud", local:"Kimun Proyección", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px163", categoriaId:"d-u12", fechaNum:9, fecha:null, hora:"18:45", sede:"Por confirmar - Ancud", local:"Cahuala", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px164", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Tres Pisos", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px165", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Tres Pisos", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px166", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px167", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px168", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px169", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Jaguares", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px170", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px171", categoriaId:"d-u12", fechaNum:10, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Volley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px172", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Kimun Formación", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px173", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Achao Voley", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px174", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px175", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Volley Castro Proyección", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px176", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Kimun Proyección", visita:"Kimun Formación", resultado:null, arbitro:"" },
+  { id:"px177", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Voleibol Ancud", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px178", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px179", categoriaId:"d-u12", fechaNum:11, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"Achao Voley", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px180", categoriaId:"d-u12", fechaNum:12, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Kimun Proyección", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px181", categoriaId:"d-u12", fechaNum:12, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Dalca Voley", visita:"Dalca Voley Proyección", resultado:null, arbitro:"" },
+  { id:"px182", categoriaId:"d-u12", fechaNum:12, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Cahuala", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px200", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Kimun", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px201", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Kimun", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px202", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px203", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Kimun", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px204", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px205", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Tenkai", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px206", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Voleibol Ancud Proyección", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px207", categoriaId:"d-u16", fechaNum:2, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Phoenix Quellon", visita:"Dafo Osorno", resultado:null, arbitro:"" },
+  { id:"px208", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px209", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px210", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Team Chiloé", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px211", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px212", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Team Chiloé", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px213", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Dalca Voley", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px214", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"Kimun Proyección", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px215", categoriaId:"d-u16", fechaNum:3, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Phoenix Quellon", resultado:null, arbitro:"" },
+  { id:"px216", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Dafo Osorno", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px217", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Voleibol Ancud", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px218", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Caleuche", visita:"Dafo Osorno", resultado:null, arbitro:"" },
+  { id:"px219", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Phoenix Quellon", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px220", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Phoenix Quellon", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px221", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Dafo Osorno", resultado:null, arbitro:"" },
+  { id:"px222", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"17:30", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px223", categoriaId:"d-u16", fechaNum:4, fecha:null, hora:"18:45", sede:"Por confirmar - Ancud", local:"Phoenix Quellon", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px224", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"10:00", sede:"Por confirmar - Quellón", local:"Tenkai", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px225", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"11:15", sede:"Por confirmar - Quellón", local:"Caleuche", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px226", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"12:30", sede:"Por confirmar - Quellón", local:"Caleuche", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px227", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"13:45", sede:"Por confirmar - Quellón", local:"Tenkai", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px228", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"15:00", sede:"Por confirmar - Quellón", local:"Tres Pisos", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px229", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"16:15", sede:"Por confirmar - Quellón", local:"Caleuche", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px230", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"17:30", sede:"Por confirmar - Quellón", local:"Voley Castro", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px231", categoriaId:"d-u16", fechaNum:5, fecha:null, hora:"18:45", sede:"Por confirmar - Quellón", local:"Dalca Voley", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px232", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"10:00", sede:"Por confirmar - Chonchi", local:"Team Chiloé", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px233", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"11:15", sede:"Por confirmar - Chonchi", local:"Dafo Osorno", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px234", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"12:30", sede:"Por confirmar - Chonchi", local:"Dafo Osorno", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px235", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"13:45", sede:"Por confirmar - Chonchi", local:"Voleibol Ancud", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px236", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"15:00", sede:"Por confirmar - Chonchi", local:"Voleibol Ancud", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px237", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"16:15", sede:"Por confirmar - Chonchi", local:"Dafo Osorno", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px238", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"17:30", sede:"Por confirmar - Chonchi", local:"Voleibol Ancud", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px239", categoriaId:"d-u16", fechaNum:6, fecha:null, hora:"18:45", sede:"Por confirmar - Chonchi", local:"Kimun", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px240", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Kimun", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px241", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Tenkai", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px242", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Tenkai", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px243", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Achao Voley", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px244", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Voleibol Ancud Proyección", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px245", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px246", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Phoenix Quellon", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px247", categoriaId:"d-u16", fechaNum:7, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Phoenix Quellon", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px248", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Voley Castro", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px249", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Voley Castro", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px250", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px251", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Voley Castro", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px252", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px253", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px254", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px255", categoriaId:"d-u16", fechaNum:8, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"Achao Voley", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px256", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Phoenix Quellon", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px257", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Dafo Osorno", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px258", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px259", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Voleibol Ancud", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px260", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px261", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Phoenix Quellon", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px262", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"17:30", sede:"Por confirmar - Ancud", local:"Phoenix Quellon", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px263", categoriaId:"d-u16", fechaNum:9, fecha:null, hora:"18:45", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px264", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Dafo Osorno", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px265", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px266", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Dafo Osorno", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px267", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px268", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Dafo Osorno", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px269", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px270", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Voley Castro", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px271", categoriaId:"d-u16", fechaNum:10, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Tres Pisos", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px272", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Achao Voley", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px273", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px274", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px275", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Kimun", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px276", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Phoenix Quellon", visita:"Kimun Proyección", resultado:null, arbitro:"" },
+  { id:"px277", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Caleuche", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px278", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"Phoenix Quellon", visita:"Voley Castro Proyección", resultado:null, arbitro:"" },
+  { id:"px279", categoriaId:"d-u16", fechaNum:11, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"Tenkai", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px280", categoriaId:"d-u16", fechaNum:12, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Dalca Voley", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px281", categoriaId:"d-u16", fechaNum:12, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Tenkai", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px282", categoriaId:"d-u16", fechaNum:12, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Team Chiloé", visita:"Voleibol Ancud Proyección", resultado:null, arbitro:"" },
+  { id:"px283", categoriaId:"d-u16", fechaNum:12, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Dafo Osorno", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px284", categoriaId:"d-u16", fechaNum:12, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Voleibol Ancud", visita:"Voley Castro", resultado:null, arbitro:"" },
+  { id:"px300", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px301", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Volley Castro", resultado:null, arbitro:"" },
+  { id:"px302", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Volley Castro", resultado:null, arbitro:"" },
+  { id:"px303", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Volley Castro Proy.", resultado:null, arbitro:"" },
+  { id:"px304", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Volley Castro Proy.", resultado:null, arbitro:"" },
+  { id:"px305", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Volley Castro", visita:"RG Queilen", resultado:null, arbitro:"" },
+  { id:"px306", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Volley Castro Proy.", visita:"RG Queilen", resultado:null, arbitro:"" },
+  { id:"px307", categoriaId:"d-u18", fechaNum:1, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Achao Voley", visita:"Kimun Quellon", resultado:null, arbitro:"" },
+  { id:"px308", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Team Chiloé", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px309", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Team Chiloé", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px310", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Dalca Voley", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px311", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Achao Voley", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px312", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Achao Voley", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px313", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Kimun Quellon", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px314", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"RG Queilen", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px315", categoriaId:"d-u18", fechaNum:2, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"RG Queilen", visita:"Kimun Quellon", resultado:null, arbitro:"" },
+  { id:"px316", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Kimun Quellon", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px317", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Kimun Quellon", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px318", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Cahuala", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px319", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Cahuala", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px320", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Voleibol Ancud", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px321", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Cahuala", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px322", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"17:30", sede:"Por confirmar - Ancud", local:"Voleibol Ancud", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px323", categoriaId:"d-u18", fechaNum:3, fecha:null, hora:"18:45", sede:"Por confirmar - Ancud", local:"Voleibol Ancud", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px324", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"10:00", sede:"Por confirmar - Quellón", local:"Volley Castro", visita:"Volley Castro Proy.", resultado:null, arbitro:"" },
+  { id:"px325", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"11:15", sede:"Por confirmar - Quellón", local:"Volley Castro", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px326", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"12:30", sede:"Por confirmar - Quellón", local:"Volley Castro Proy.", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px327", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"13:45", sede:"Por confirmar - Quellón", local:"Volley Castro", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px328", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"15:00", sede:"Por confirmar - Quellón", local:"Volley Castro Proy.", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px329", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"16:15", sede:"Por confirmar - Quellón", local:"RG Queilen", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px330", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"17:30", sede:"Por confirmar - Quellón", local:"Achao Voley", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px331", categoriaId:"d-u18", fechaNum:4, fecha:null, hora:"18:45", sede:"Por confirmar - Quellón", local:"RG Queilen", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px332", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"10:00", sede:"Por confirmar - Chonchi", local:"Volley Castro", visita:"Kimun Quellon", resultado:null, arbitro:"" },
+  { id:"px333", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"11:15", sede:"Por confirmar - Chonchi", local:"Volley Castro Proy.", visita:"Kimun Quellon", resultado:null, arbitro:"" },
+  { id:"px334", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"12:30", sede:"Por confirmar - Chonchi", local:"Cahuala", visita:"RG Queilen", resultado:null, arbitro:"" },
+  { id:"px335", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"13:45", sede:"Por confirmar - Chonchi", local:"Cahuala", visita:"Kimun Quellon", resultado:null, arbitro:"" },
+  { id:"px336", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"15:00", sede:"Por confirmar - Chonchi", local:"Voleibol Ancud", visita:"RG Queilen", resultado:null, arbitro:"" },
+  { id:"px337", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"16:15", sede:"Por confirmar - Chonchi", local:"Volley Castro", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px338", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"17:30", sede:"Por confirmar - Chonchi", local:"Volley Castro", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px339", categoriaId:"d-u18", fechaNum:5, fecha:null, hora:"18:45", sede:"Por confirmar - Chonchi", local:"Volley Castro Proy.", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px340", categoriaId:"d-u18", fechaNum:6, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px341", categoriaId:"d-u18", fechaNum:6, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Kimun Quellon", resultado:null, arbitro:"" },
+  { id:"px342", categoriaId:"d-u18", fechaNum:6, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px343", categoriaId:"d-u18", fechaNum:6, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Volley Castro Proy.", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px344", categoriaId:"d-u18", fechaNum:6, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"RG Queilen", visita:"Tres Pisos Chonchi", resultado:null, arbitro:"" },
+  { id:"px400", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px401", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Team Chiloé", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px402", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Tenkai", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px403", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Voleibol Ancud", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px404", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Team Chiloé", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px405", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Tres Pisos", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px406", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Dalca Voley", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px407", categoriaId:"d-tc", fechaNum:1, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Jaguares", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px408", categoriaId:"d-tc", fechaNum:2, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Voleibol Ancud", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px409", categoriaId:"d-tc", fechaNum:2, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Dalca Voley", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px410", categoriaId:"d-tc", fechaNum:2, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Team Chiloé", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px411", categoriaId:"d-tc", fechaNum:2, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Voleibol Ancud", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px412", categoriaId:"d-tc", fechaNum:2, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Team Chiloé", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px413", categoriaId:"d-tc", fechaNum:2, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Jaguares", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px414", categoriaId:"d-tc", fechaNum:3, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Tenkai", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px415", categoriaId:"d-tc", fechaNum:3, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Dalca Voley", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px416", categoriaId:"d-tc", fechaNum:3, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Tres Pisos", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px417", categoriaId:"d-tc", fechaNum:3, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Tenkai", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px418", categoriaId:"d-tc", fechaNum:3, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Tres Pisos", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px419", categoriaId:"d-tc", fechaNum:3, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Jaguares", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px420", categoriaId:"d-tc", fechaNum:4, fecha:null, hora:"10:00", sede:"Por confirmar - Quellón", local:"Tenkai", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px421", categoriaId:"d-tc", fechaNum:4, fecha:null, hora:"11:15", sede:"Por confirmar - Quellón", local:"Voleibol Ancud", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px422", categoriaId:"d-tc", fechaNum:4, fecha:null, hora:"12:30", sede:"Por confirmar - Quellón", local:"Team Chiloé", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px423", categoriaId:"d-tc", fechaNum:4, fecha:null, hora:"13:45", sede:"Por confirmar - Quellón", local:"Tres Pisos", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px424", categoriaId:"d-tc", fechaNum:4, fecha:null, hora:"15:00", sede:"Por confirmar - Quellón", local:"Tenkai", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px425", categoriaId:"d-tc", fechaNum:4, fecha:null, hora:"16:15", sede:"Por confirmar - Quellón", local:"Tres Pisos", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px426", categoriaId:"d-tc", fechaNum:5, fecha:null, hora:"10:00", sede:"Por confirmar - Chonchi", local:"Jaguares", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px427", categoriaId:"d-tc", fechaNum:5, fecha:null, hora:"11:15", sede:"Por confirmar - Chonchi", local:"Dalca Voley", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px428", categoriaId:"d-tc", fechaNum:5, fecha:null, hora:"12:30", sede:"Por confirmar - Chonchi", local:"Jaguares", visita:"Voleibol Ancud", resultado:null, arbitro:"" },
+  { id:"px429", categoriaId:"d-tc", fechaNum:5, fecha:null, hora:"13:45", sede:"Por confirmar - Chonchi", local:"Dalca Voley", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px500", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Scorpion", visita:"Cahuala", resultado:null, arbitro:"" },
+  { id:"px501", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px502", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Kimun", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px503", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Scorpion", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px504", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Cahuala", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px505", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Achao Voley", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px506", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Tres Pisos", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px507", categoriaId:"v-u18", fechaNum:1, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Dalca Voley", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px508", categoriaId:"v-u18", fechaNum:2, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Scorpion", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px509", categoriaId:"v-u18", fechaNum:2, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px510", categoriaId:"v-u18", fechaNum:2, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Cahuala", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px511", categoriaId:"v-u18", fechaNum:2, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Scorpion", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px512", categoriaId:"v-u18", fechaNum:2, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Cahuala", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px513", categoriaId:"v-u18", fechaNum:2, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Dalca Voley", visita:"Cahuala", resultado:null, arbitro:"" },
+  { id:"px514", categoriaId:"v-u18", fechaNum:3, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px515", categoriaId:"v-u18", fechaNum:3, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Tres Pisos", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px516", categoriaId:"v-u18", fechaNum:3, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Achao Voley", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px517", categoriaId:"v-u18", fechaNum:3, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Dalca Voley", resultado:null, arbitro:"" },
+  { id:"px518", categoriaId:"v-u18", fechaNum:3, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Achao Voley", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px519", categoriaId:"v-u18", fechaNum:3, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Dalca Voley", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px520", categoriaId:"v-u18", fechaNum:4, fecha:null, hora:"10:00", sede:"Por confirmar - Quellón", local:"Kimun", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px521", categoriaId:"v-u18", fechaNum:4, fecha:null, hora:"11:15", sede:"Por confirmar - Quellón", local:"Scorpion", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px522", categoriaId:"v-u18", fechaNum:4, fecha:null, hora:"12:30", sede:"Por confirmar - Quellón", local:"Cahuala", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px523", categoriaId:"v-u18", fechaNum:4, fecha:null, hora:"13:45", sede:"Por confirmar - Quellón", local:"Achao Voley", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px524", categoriaId:"v-u18", fechaNum:4, fecha:null, hora:"15:00", sede:"Por confirmar - Quellón", local:"Kimun", visita:"Cahuala", resultado:null, arbitro:"" },
+  { id:"px525", categoriaId:"v-u18", fechaNum:4, fecha:null, hora:"16:15", sede:"Por confirmar - Quellón", local:"Achao Voley", visita:"Cahuala", resultado:null, arbitro:"" },
+  { id:"px526", categoriaId:"v-u18", fechaNum:5, fecha:null, hora:"10:00", sede:"Por confirmar - Chonchi", local:"Dalca Voley", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px527", categoriaId:"v-u18", fechaNum:5, fecha:null, hora:"11:15", sede:"Por confirmar - Chonchi", local:"Tres Pisos", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px528", categoriaId:"v-u18", fechaNum:5, fecha:null, hora:"12:30", sede:"Por confirmar - Chonchi", local:"Dalca Voley", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px529", categoriaId:"v-u18", fechaNum:5, fecha:null, hora:"13:45", sede:"Por confirmar - Chonchi", local:"Tres Pisos", visita:"Cahuala", resultado:null, arbitro:"" },
+  { id:"px600", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Jaguares", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px601", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Achao Voley", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px602", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"12:30", sede:"Por confirmar - Castro", local:"Kimun", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px603", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"13:45", sede:"Por confirmar - Castro", local:"Jaguares", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px604", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"15:00", sede:"Por confirmar - Castro", local:"Achao Voley", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px605", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"16:15", sede:"Por confirmar - Castro", local:"Team Chiloé", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px606", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"17:30", sede:"Por confirmar - Castro", local:"Scorpion", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px607", categoriaId:"v-tc", fechaNum:1, fecha:null, hora:"18:45", sede:"Por confirmar - Castro", local:"Tenkai", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px608", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"10:00", sede:"Por confirmar - Achao", local:"Scorpion", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px609", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"11:15", sede:"Por confirmar - Achao", local:"Tres Pisos", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px610", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"12:30", sede:"Por confirmar - Achao", local:"Jaguares", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px611", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"13:45", sede:"Por confirmar - Achao", local:"Tenkai", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px612", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"15:00", sede:"Por confirmar - Achao", local:"Jaguares", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px613", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"16:15", sede:"Por confirmar - Achao", local:"Tenkai", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px614", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"17:30", sede:"Por confirmar - Achao", local:"Achao Voley", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px615", categoriaId:"v-tc", fechaNum:2, fecha:null, hora:"18:45", sede:"Por confirmar - Achao", local:"Kimun", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px616", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"10:00", sede:"Por confirmar - Ancud", local:"Team Chiloé", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px617", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"11:15", sede:"Por confirmar - Ancud", local:"Tres Pisos", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px618", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"12:30", sede:"Por confirmar - Ancud", local:"Achao Voley", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px619", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"13:45", sede:"Por confirmar - Ancud", local:"Tres Pisos", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px620", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"15:00", sede:"Por confirmar - Ancud", local:"Team Chiloé", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px621", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"16:15", sede:"Por confirmar - Ancud", local:"Scorpion", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px622", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"17:30", sede:"Por confirmar - Ancud", local:"Achao Voley", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px623", categoriaId:"v-tc", fechaNum:3, fecha:null, hora:"18:45", sede:"Por confirmar - Ancud", local:"Kimun", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px624", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"10:00", sede:"Por confirmar - Quellón", local:"Kimun", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px625", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"11:15", sede:"Por confirmar - Quellón", local:"Tres Pisos", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px626", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"12:30", sede:"Por confirmar - Quellón", local:"Jaguares", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px627", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"13:45", sede:"Por confirmar - Quellón", local:"Jaguares", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px628", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"15:00", sede:"Por confirmar - Quellón", local:"Scorpion", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px629", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"16:15", sede:"Por confirmar - Quellón", local:"Team Chiloé", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px630", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"17:30", sede:"Por confirmar - Quellón", local:"Kimun", visita:"Scorpion", resultado:null, arbitro:"" },
+  { id:"px631", categoriaId:"v-tc", fechaNum:4, fecha:null, hora:"18:45", sede:"Por confirmar - Quellón", local:"Tenkai", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px632", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"10:00", sede:"Por confirmar - Chonchi", local:"Tres Pisos", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px633", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"11:15", sede:"Por confirmar - Chonchi", local:"Kimun", visita:"Jaguares", resultado:null, arbitro:"" },
+  { id:"px634", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"12:30", sede:"Por confirmar - Chonchi", local:"Achao Voley", visita:"Tres Pisos", resultado:null, arbitro:"" },
+  { id:"px635", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"13:45", sede:"Por confirmar - Chonchi", local:"Tres Pisos", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px636", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"15:00", sede:"Por confirmar - Chonchi", local:"Team Chiloé", visita:"Tenkai", resultado:null, arbitro:"" },
+  { id:"px637", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"16:15", sede:"Por confirmar - Chonchi", local:"Tenkai", visita:"Team Chiloé", resultado:null, arbitro:"" },
+  { id:"px638", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"17:30", sede:"Por confirmar - Chonchi", local:"Scorpion", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px639", categoriaId:"v-tc", fechaNum:5, fecha:null, hora:"18:45", sede:"Por confirmar - Chonchi", local:"Team Chiloé", visita:"Achao Voley", resultado:null, arbitro:"" },
+  { id:"px640", categoriaId:"v-tc", fechaNum:6, fecha:null, hora:"10:00", sede:"Por confirmar - Castro", local:"Tenkai", visita:"Kimun", resultado:null, arbitro:"" },
+  { id:"px641", categoriaId:"v-tc", fechaNum:6, fecha:null, hora:"11:15", sede:"Por confirmar - Castro", local:"Scorpion", visita:"Jaguares", resultado:null, arbitro:"" },
+];
+
+// Credenciales
+const CREDENCIALES = {
+  admin: { password: "admin2026", rol: "admin", nombre: "Administrador" },
+  arbitro1: { password: "arb001", rol: "arbitro", nombre: "Árbitro 1" },
+  arbitro2: { password: "arb002", rol: "arbitro", nombre: "Árbitro 2" },
+};
+
+// Generar credenciales por equipo
+const generarCredencialesEquipos = () => {
+  const creds = {};
+  Object.entries(EQUIPOS_INICIALES).forEach(([catId, equipos]) => {
+    equipos.forEach((equipo, idx) => {
+      const key = equipo.toLowerCase().replace(/\s+/g, "").substring(0, 8) + catId;
+      creds[key] = { password: `${catId}${idx + 1}`, rol: "club", nombre: equipo, categoriaId: catId, equipo };
+    });
+  });
+  return creds;
+};
+
+const TODAS_CREDENCIALES = { ...CREDENCIALES, ...generarCredencialesEquipos() };
+
+// ============================================================
+// COLORES Y ESTILOS
+// ============================================================
+const COLORS = {
+  primary: "#1a3a5c",
+  secondary: "#e8b923",
+  accent: "#c0392b",
+  bg: "#f0f4f8",
+  card: "#ffffff",
+  text: "#1a2332",
+  textLight: "#6b7280",
+  damas: "#c0392b",
+  varones: "#1a3a5c",
+  success: "#27ae60",
+  warning: "#e67e22",
+};
+
+const styles = {
+  app: { minHeight: "100vh", background: `linear-gradient(135deg, ${COLORS.primary} 0%, #0d2137 100%)`, fontFamily: "'Georgia', serif" },
+  header: { background: "rgba(255,255,255,0.05)", backdropFilter: "blur(10px)", borderBottom: "2px solid rgba(232,185,35,0.4)", padding: "12px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" },
+  logo: { color: COLORS.secondary, fontSize: 20, fontWeight: "bold", letterSpacing: 1 },
+  subLogo: { color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 2 },
+  main: { padding: "16px", maxWidth: 900, margin: "0 auto" },
+  card: { background: COLORS.card, borderRadius: 12, padding: 20, marginBottom: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.15)" },
+  btn: { padding: "10px 20px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: "bold", fontSize: 14, transition: "all 0.2s" },
+  btnPrimary: { background: COLORS.primary, color: "#fff" },
+  btnSecondary: { background: COLORS.secondary, color: COLORS.primary },
+  btnDanger: { background: COLORS.accent, color: "#fff" },
+  btnGreen: { background: COLORS.success, color: "#fff" },
+  input: { width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid #ddd`, fontSize: 14, boxSizing: "border-box", marginBottom: 10 },
+  label: { fontSize: 12, fontWeight: "bold", color: COLORS.textLight, marginBottom: 4, display: "block", textTransform: "uppercase", letterSpacing: 0.5 },
+  badge: { display: "inline-block", padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: "bold" },
+  tab: { padding: "10px 16px", border: "none", background: "transparent", cursor: "pointer", fontSize: 13, fontWeight: "bold", borderBottom: "3px solid transparent", color: COLORS.textLight },
+  tabActive: { borderBottom: `3px solid ${COLORS.secondary}`, color: COLORS.primary },
+  tableHeader: { background: COLORS.primary, color: "#fff", padding: "10px 12px", fontSize: 12, fontWeight: "bold", textAlign: "left" },
+  tableCell: { padding: "10px 12px", fontSize: 13, borderBottom: "1px solid #eee" },
+};
+
+// ============================================================
+// UTILIDADES
+// ============================================================
+const calcularTabla = (partidos, categoriaId) => {
+  const tabla = {};
+  const equipos = EQUIPOS_INICIALES[categoriaId] || [];
+  equipos.forEach(e => { tabla[e] = { pj: 0, pg: 0, pp: 0, sf: 0, sc: 0, pts: 0 }; });
+  partidos.filter(p => p.categoriaId === categoriaId && p.resultado).forEach(p => {
+    const { local, visita, resultado } = p;
+    if (!tabla[local]) tabla[local] = { pj: 0, pg: 0, pp: 0, sf: 0, sc: 0, pts: 0 };
+    if (!tabla[visita]) tabla[visita] = { pj: 0, pg: 0, pp: 0, sf: 0, sc: 0, pts: 0 };
+    const [sl, sv] = resultado.split("-").map(Number);
+    tabla[local].pj++; tabla[visita].pj++;
+    tabla[local].sf += sl; tabla[local].sc += sv;
+    tabla[visita].sf += sv; tabla[visita].sc += sl;
+    if (sl > sv) { tabla[local].pg++; tabla[local].pts += 3; tabla[visita].pp++; tabla[visita].pts += 0; }
+    else { tabla[visita].pg++; tabla[visita].pts += 3; tabla[local].pp++; tabla[local].pts += 0; }
+  });
+  return Object.entries(tabla).map(([equipo, stats]) => ({ equipo, ...stats }))
+    .sort((a, b) => b.pts - a.pts || (b.sf - b.sc) - (a.sf - a.sc));
+};
+
+const formatFecha = (f) => {
+  if (!f) return "";
+  const [y, m, d] = f.split("-");
+  const meses = ["","Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+  return `${d} ${meses[parseInt(m)]} ${y}`;
+};
+const etiquetaFecha = (p) => p.fecha ? formatFecha(p.fecha) : `Fecha ${p.fechaNum || ""}`;
+const claveAgrupacion = (p) => p.fecha ? p.fecha : `__fn__${String(p.fechaNum||0).padStart(3,"0")}`;
+
+// ============================================================
+// COMPONENTE LOGIN
+// ============================================================
+const Login = ({ onLogin }) => {
+  const [usuario, setUsuario] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleLogin = () => {
+    const cred = TODAS_CREDENCIALES[usuario];
+    if (cred && cred.password === password) {
+      onLogin({ usuario, ...cred });
+    } else {
+      setError("Usuario o contraseña incorrectos");
+    }
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: `linear-gradient(135deg, ${COLORS.primary} 0%, #0d2137 100%)`, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+      <div style={{ background: "#fff", borderRadius: 16, padding: 40, maxWidth: 400, width: "100%", textAlign: "center", boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }}>
+        <div style={{ fontSize: 48, marginBottom: 8 }}>🏐</div>
+        <h1 style={{ color: COLORS.primary, fontSize: 22, margin: "0 0 4px", fontWeight: "bold" }}>Liga de Voleibol</h1>
+        <p style={{ color: COLORS.textLight, fontSize: 14, margin: "0 0 8px" }}>Asociación de Chiloé 2026</p>
+        <div style={{ width: 60, height: 3, background: COLORS.secondary, margin: "0 auto 28px" }} />
+        {error && <div style={{ background: "#fee", color: COLORS.accent, padding: "8px 14px", borderRadius: 8, marginBottom: 14, fontSize: 13 }}>{error}</div>}
+        <label style={styles.label}>Usuario</label>
+        <input style={styles.input} value={usuario} onChange={e => setUsuario(e.target.value)} placeholder="Ingrese usuario" />
+        <label style={styles.label}>Contraseña</label>
+        <input style={styles.input} type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Ingrese contraseña" onKeyDown={e => e.key === "Enter" && handleLogin()} />
+        <button style={{ ...styles.btn, ...styles.btnPrimary, width: "100%", padding: "12px", fontSize: 16 }} onClick={handleLogin}>Ingresar</button>
+        <div style={{ marginTop: 20, padding: 14, background: "#f8f9fa", borderRadius: 8, textAlign: "left" }}>
+          <p style={{ fontSize: 11, color: COLORS.textLight, margin: "0 0 6px", fontWeight: "bold" }}>ACCESO PÚBLICO (solo lectura):</p>
+          <p style={{ fontSize: 11, color: COLORS.textLight, margin: 0 }}>Usuario: <b>publico</b> / Contraseña: <b>voley2026</b></p>
+          <p style={{ fontSize: 11, color: COLORS.textLight, margin: "4px 0 0" }}>Administrador: <b>admin</b> / <b>admin2026</b></p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================
+// VISTA PÚBLICA - FIXTURE
+// ============================================================
+const VistaFixture = ({ partidos, categoriaActiva }) => {
+  const partidosFiltrados = partidos.filter(p => p.categoriaId === categoriaActiva);
+  const claves = [...new Set(partidosFiltrados.map(p => claveAgrupacion(p)))]
+    .sort((a, b) => {
+      // Fechas reales primero, luego fechas numeradas
+      const aNum = a.startsWith('__fn__');
+      const bNum = b.startsWith('__fn__');
+      if (!aNum && !bNum) return a.localeCompare(b);
+      if (!aNum) return -1;
+      if (!bNum) return 1;
+      return a.localeCompare(b);
+    });
+
+  if (partidosFiltrados.length === 0) return (
+    <div style={{ textAlign: "center", padding: 40, color: COLORS.textLight }}>
+      <div style={{ fontSize: 40 }}>📅</div>
+      <p>No hay partidos programados aún para esta categoría.</p>
+    </div>
+  );
+
+  return (
+    <div>
+      {claves.map(clave => {
+        const partFecha = partidosFiltrados.filter(p => claveAgrupacion(p) === clave);
+        const rep = partFecha[0];
+        const tituloFecha = etiquetaFecha(rep);
+        const esSinFecha = !rep.fecha;
+        const sedes = [...new Set(partFecha.map(p => p.sede))];
+        return (
+          <div key={clave} style={styles.card}>
+            <div style={{ background: esSinFecha ? "#6b7280" : COLORS.primary, color: COLORS.secondary, padding: "10px 16px", borderRadius: 8, marginBottom: 14, fontWeight: "bold", fontSize: 15, display:"flex", alignItems:"center", gap:8 }}>
+              📅 {tituloFecha} {esSinFecha && <span style={{fontSize:11, fontWeight:"normal", opacity:0.8}}>(Sede por confirmar)</span>}
+            </div>
+            {sedes.map(sede => (
+              <div key={sede} style={{ marginBottom: 16 }}>
+                <div style={{ fontSize: 12, fontWeight: "bold", color: COLORS.textLight, marginBottom: 8, padding: "6px 10px", background: "#f8f9fa", borderRadius: 6 }}>
+                  📍 {sede}
+                </div>
+                {partFecha.filter(p => p.sede === sede).map(p => (
+                  <div key={p.id} style={{ display: "flex", alignItems: "center", padding: "10px 10px", borderBottom: "1px solid #eee", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ fontSize: 12, color: COLORS.textLight, minWidth: 45, fontWeight: "bold" }}>{p.hora}</span>
+                    <span style={{ flex: 1, fontWeight: "bold", fontSize: 13, textAlign: "right" }}>{p.local}</span>
+                    <span style={{ padding: "4px 10px", background: p.resultado ? COLORS.primary : "#eee", color: p.resultado ? "#fff" : COLORS.textLight, borderRadius: 6, fontSize: 13, fontWeight: "bold", minWidth: 60, textAlign: "center" }}>
+                      {p.resultado || "vs"}
+                    </span>
+                    <span style={{ flex: 1, fontWeight: "bold", fontSize: 13 }}>{p.visita}</span>
+                    {p.arbitro && <span style={{ fontSize: 11, color: COLORS.textLight }}>🧑‍⚖️ {p.arbitro}</span>}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// ============================================================
+// TABLA DE POSICIONES
+// ============================================================
+const TablaPosiciones = ({ partidos, categoriaActiva }) => {
+  const tabla = calcularTabla(partidos, categoriaActiva);
+  if (tabla.length === 0) return <div style={{ textAlign: "center", padding: 40, color: COLORS.textLight }}>No hay datos aún.</div>;
+
+  return (
+    <div style={styles.card}>
+      <h3 style={{ margin: "0 0 14px", color: COLORS.primary }}>Tabla de Posiciones</h3>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              {["#","Equipo","PJ","PG","PP","SF","SC","Pts"].map(h => (
+                <th key={h} style={{ ...styles.tableHeader, textAlign: h === "Equipo" ? "left" : "center" }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tabla.map((row, i) => (
+              <tr key={row.equipo} style={{ background: i < 4 ? "#f0fff4" : i === 0 ? "#fffbeb" : "#fff" }}>
+                <td style={{ ...styles.tableCell, textAlign: "center", fontWeight: "bold", color: i === 0 ? COLORS.secondary : COLORS.textLight }}>{i + 1}</td>
+                <td style={{ ...styles.tableCell, fontWeight: "bold" }}>{row.equipo}</td>
+                <td style={{ ...styles.tableCell, textAlign: "center" }}>{row.pj}</td>
+                <td style={{ ...styles.tableCell, textAlign: "center", color: COLORS.success }}>{row.pg}</td>
+                <td style={{ ...styles.tableCell, textAlign: "center", color: COLORS.accent }}>{row.pp}</td>
+                <td style={{ ...styles.tableCell, textAlign: "center" }}>{row.sf}</td>
+                <td style={{ ...styles.tableCell, textAlign: "center" }}>{row.sc}</td>
+                <td style={{ ...styles.tableCell, textAlign: "center", fontWeight: "bold", fontSize: 15, color: COLORS.primary }}>{row.pts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================
+// GESTIÓN JUGADORES (Club + Admin carga masiva)
+// ============================================================
+const POSICIONES = ["Armadora","Opuesta","Receptora","Central","Líbero","Punta"];
+
+const parsearCSV = (texto) => {
+  const lineas = texto.trim().split(/\r?\n/);
+  const jugadores = [];
+  // Detectar si primera línea es cabecera
+  const inicio = lineas[0].toLowerCase().includes("nombre") ? 1 : 0;
+  for (let i = inicio; i < lineas.length; i++) {
+    const cols = lineas[i].split(/[,;\t]/).map(c => c.trim().replace(/^"|"$/g, ""));
+    if (cols.length < 2 || !cols[0]) continue;
+    jugadores.push({
+      id: Date.now() + i,
+      nombre: cols[0] || "",
+      rut: cols[1] || "",
+      fecha_nac: cols[2] || "",
+      posicion: cols[3] || "",
+    });
+  }
+  return jugadores;
+};
+
+const GestionJugadores = ({ usuario, jugadores, setJugadores }) => {
+  const [nombre, setNombre] = useState("");
+  const [rut, setRut] = useState("");
+  const [fecha_nac, setFechaNac] = useState("");
+  const [posicion, setPosicion] = useState("");
+  const [tabActiva, setTabActiva] = useState("lista");
+  const [preview, setPreview] = useState([]);
+  const [archivoNombre, setArchivoNombre] = useState("");
+  const [mensajeCarga, setMensajeCarga] = useState("");
+  // Para carga masiva admin: seleccionar equipo/categoría
+  const [equipoAdmin, setEquipoAdmin] = useState("");
+  const [catAdmin, setCatAdmin] = useState("d-u12");
+
+  const esAdmin = usuario.rol === "admin";
+  const key = esAdmin
+    ? (equipoAdmin ? `${equipoAdmin}-${catAdmin}` : null)
+    : `${usuario.equipo}-${usuario.categoriaId}`;
+  const listaJugadores = key ? (jugadores[key] || []) : [];
+
+  const agregar = () => {
+    if (!nombre.trim() || !key) return;
+    const nuevo = { id: Date.now(), nombre: nombre.trim(), rut: rut.trim(), fecha_nac, posicion };
+    setJugadores(prev => ({ ...prev, [key]: [...(prev[key] || []), nuevo] }));
+    setNombre(""); setRut(""); setFechaNac(""); setPosicion("");
+  };
+
+  const eliminar = (id) => {
+    if (!key) return;
+    setJugadores(prev => ({ ...prev, [key]: prev[key].filter(j => j.id !== id) }));
+  };
+
+  const leerArchivo = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setArchivoNombre(file.name);
+    setMensajeCarga("");
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        let texto = ev.target.result;
+        // Si es xlsx binario, avisar que usar CSV
+        if (file.name.endsWith(".xlsx") || file.name.endsWith(".xls")) {
+          setMensajeCarga("⚠️ Para archivos Excel, primero guárdalo como CSV (UTF-8) desde Excel: Archivo → Guardar como → CSV UTF-8");
+          return;
+        }
+        const parsed = parsearCSV(texto);
+        if (parsed.length === 0) {
+          setMensajeCarga("⚠️ No se encontraron datos. Verifica el formato del archivo.");
+          return;
+        }
+        setPreview(parsed);
+        setMensajeCarga(`✅ ${parsed.length} jugadores encontrados. Revisa y confirma la carga.`);
+      } catch (err) {
+        setMensajeCarga("❌ Error al leer el archivo: " + err.message);
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+    e.target.value = "";
+  };
+
+  const confirmarCarga = () => {
+    if (!key || preview.length === 0) return;
+    const conIds = preview.map((j, i) => ({ ...j, id: Date.now() + i }));
+    setJugadores(prev => ({ ...prev, [key]: [...(prev[key] || []), ...conIds] }));
+    setPreview([]);
+    setArchivoNombre("");
+    setMensajeCarga(`✅ ${conIds.length} jugadores cargados exitosamente.`);
+  };
+
+  const cancelarPreview = () => {
+    setPreview([]);
+    setArchivoNombre("");
+    setMensajeCarga("");
+  };
+
+  const todasCats = [...CATEGORIAS.damas, ...CATEGORIAS.varones];
+
+  return (
+    <div style={styles.card}>
+      <h3 style={{ margin: "0 0 4px", color: COLORS.primary }}>👥 Nómina de Jugadores</h3>
+      <p style={{ color: COLORS.textLight, fontSize: 13, margin: "0 0 12px" }}>
+        {esAdmin ? "Administrador — Carga masiva" : `${usuario.equipo} — ${usuario.categoriaId.toUpperCase()}`}
+      </p>
+
+      {/* Tabs */}
+      <div style={{ display: "flex", gap: 4, borderBottom: "2px solid #eee", marginBottom: 16 }}>
+        {[["lista","📋 Ver Nómina"],["agregar","➕ Agregar"],["masiva","📊 Carga Masiva"]].map(([id, label]) => (
+          <button key={id} onClick={() => setTabActiva(id)}
+            style={{ ...styles.tab, ...(tabActiva === id ? styles.tabActive : {}) }}>{label}</button>
+        ))}
+      </div>
+
+      {/* Selector de equipo para admin */}
+      {esAdmin && (tabActiva === "agregar" || tabActiva === "masiva") && (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14, padding: 12, background: "#f8f9fa", borderRadius: 8 }}>
+          <div>
+            <label style={styles.label}>Categoría</label>
+            <select style={styles.input} value={catAdmin} onChange={e => { setCatAdmin(e.target.value); setEquipoAdmin(""); }}>
+              {todasCats.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={styles.label}>Equipo</label>
+            <select style={styles.input} value={equipoAdmin} onChange={e => setEquipoAdmin(e.target.value)}>
+              <option value="">-- Seleccionar --</option>
+              {(EQUIPOS_INICIALES[catAdmin] || []).map(eq => <option key={eq} value={eq}>{eq}</option>)}
+            </select>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: VER NÓMINA */}
+      {tabActiva === "lista" && (
+        <>
+          {esAdmin && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+              <div>
+                <label style={styles.label}>Categoría</label>
+                <select style={styles.input} value={catAdmin} onChange={e => { setCatAdmin(e.target.value); setEquipoAdmin(""); }}>
+                  {todasCats.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={styles.label}>Equipo</label>
+                <select style={styles.input} value={equipoAdmin} onChange={e => setEquipoAdmin(e.target.value)}>
+                  <option value="">-- Seleccionar --</option>
+                  {(EQUIPOS_INICIALES[catAdmin] || []).map(eq => <option key={eq} value={eq}>{eq}</option>)}
+                </select>
+              </div>
+            </div>
+          )}
+          <div style={{ fontSize: 13, color: COLORS.textLight, marginBottom: 8 }}>
+            Total: <b>{listaJugadores.length}</b> jugadores registrados
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr>{["#","Nombre","RUT","Nac.","Posición",""].map(h => <th key={h} style={styles.tableHeader}>{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {listaJugadores.map((j, i) => (
+                  <tr key={j.id} style={{ background: i % 2 === 0 ? "#fff" : "#f8f9fa" }}>
+                    <td style={{ ...styles.tableCell, textAlign: "center", width: 30 }}>{i + 1}</td>
+                    <td style={{ ...styles.tableCell, fontWeight: "bold" }}>{j.nombre}</td>
+                    <td style={styles.tableCell}>{j.rut}</td>
+                    <td style={styles.tableCell}>{j.fecha_nac}</td>
+                    <td style={styles.tableCell}>{j.posicion}</td>
+                    <td style={styles.tableCell}>
+                      <button style={{ ...styles.btn, ...styles.btnDanger, padding: "4px 10px", fontSize: 12 }} onClick={() => eliminar(j.id)}>✕</button>
+                    </td>
+                  </tr>
+                ))}
+                {listaJugadores.length === 0 && (
+                  <tr><td colSpan={6} style={{ ...styles.tableCell, textAlign: "center", color: COLORS.textLight, padding: 30 }}>
+                    No hay jugadores registrados aún.
+                  </td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {/* TAB: AGREGAR UNO POR UNO */}
+      {tabActiva === "agregar" && (
+        <div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <div>
+              <label style={styles.label}>Nombre completo *</label>
+              <input style={styles.input} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Nombre del jugador" />
+            </div>
+            <div>
+              <label style={styles.label}>RUT *</label>
+              <input style={styles.input} value={rut} onChange={e => setRut(e.target.value)} placeholder="12.345.678-9" />
+            </div>
+            <div>
+              <label style={styles.label}>Fecha de nacimiento *</label>
+              <input style={styles.input} type="date" value={fecha_nac} onChange={e => setFechaNac(e.target.value)} />
+            </div>
+            <div>
+              <label style={styles.label}>Posición *</label>
+              <select style={styles.input} value={posicion} onChange={e => setPosicion(e.target.value)}>
+                <option value="">-- Seleccionar --</option>
+                {POSICIONES.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+          </div>
+          <button style={{ ...styles.btn, ...styles.btnSecondary }}
+            onClick={agregar}
+            disabled={!nombre.trim() || (esAdmin && !equipoAdmin)}>
+            + Agregar Jugador
+          </button>
+          {esAdmin && !equipoAdmin && <p style={{ color: COLORS.accent, fontSize: 12, marginTop: 8 }}>⚠️ Selecciona un equipo primero</p>}
+        </div>
+      )}
+
+      {/* TAB: CARGA MASIVA */}
+      {tabActiva === "masiva" && (
+        <div>
+          {/* Instrucciones */}
+          <div style={{ background: "#fffbeb", border: "1px solid #e8b923", borderRadius: 8, padding: 14, marginBottom: 16 }}>
+            <div style={{ fontWeight: "bold", marginBottom: 8, color: COLORS.primary }}>📊 Instrucciones de carga masiva</div>
+            <p style={{ margin: "0 0 6px", fontSize: 13 }}>El archivo CSV debe tener las columnas en este orden:</p>
+            <code style={{ background: "#f0f4f8", padding: "4px 8px", borderRadius: 4, fontSize: 12, display: "block", marginBottom: 8 }}>
+              Nombre, RUT, Fecha Nacimiento, Posición
+            </code>
+            <p style={{ margin: "0 0 4px", fontSize: 12, color: COLORS.textLight }}>• La primera fila puede ser cabecera (se ignora automáticamente)</p>
+            <p style={{ margin: "0 0 4px", fontSize: 12, color: COLORS.textLight }}>• Fecha en formato: AAAA-MM-DD (ej: 2010-05-15)</p>
+            <p style={{ margin: "0 0 4px", fontSize: 12, color: COLORS.textLight }}>• Separador: coma (,) punto y coma (;) o tabulación</p>
+            <p style={{ margin: "0", fontSize: 12, color: COLORS.textLight }}>• Posiciones válidas: {POSICIONES.join(", ")}</p>
+          </div>
+
+          {/* Descarga plantilla */}
+          <button style={{ ...styles.btn, background: "#27ae60", color: "#fff", marginBottom: 14 }}
+            onClick={() => {
+              const csv = "Nombre,RUT,Fecha Nacimiento,Posicion\nMaría González,12.345.678-9,2010-05-15,Armadora\nCarla Pérez,23.456.789-0,2011-03-20,Central";
+              const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a"); a.href = url; a.download = "plantilla_jugadores.csv"; a.click();
+            }}>
+            ⬇️ Descargar Plantilla CSV
+          </button>
+
+          {/* Selector archivo */}
+          {(!esAdmin || equipoAdmin) ? (
+            <div>
+              <label style={{ ...styles.label, marginBottom: 8 }}>Seleccionar archivo CSV</label>
+              <input type="file" accept=".csv,.txt,.xls,.xlsx"
+                onChange={leerArchivo}
+                style={{ display: "block", marginBottom: 10, fontSize: 14 }} />
+              {archivoNombre && <div style={{ fontSize: 12, color: COLORS.textLight, marginBottom: 8 }}>📎 {archivoNombre}</div>}
+            </div>
+          ) : (
+            <p style={{ color: COLORS.accent, fontSize: 13 }}>⚠️ Selecciona un equipo y categoría primero (arriba)</p>
+          )}
+
+          {/* Mensaje */}
+          {mensajeCarga && (
+            <div style={{ padding: "10px 14px", borderRadius: 8, marginBottom: 14, fontSize: 13,
+              background: mensajeCarga.startsWith("✅") ? "#f0fff4" : mensajeCarga.startsWith("⚠️") ? "#fffbeb" : "#fee",
+              color: mensajeCarga.startsWith("✅") ? COLORS.success : mensajeCarga.startsWith("⚠️") ? "#b7791f" : COLORS.accent }}>
+              {mensajeCarga}
+            </div>
+          )}
+
+          {/* Preview de datos */}
+          {preview.length > 0 && (
+            <div>
+              <div style={{ fontWeight: "bold", marginBottom: 8, color: COLORS.primary }}>Vista previa — {preview.length} jugadores</div>
+              <div style={{ overflowX: "auto", marginBottom: 12 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr>{["#","Nombre","RUT","Nac.","Posición"].map(h => <th key={h} style={styles.tableHeader}>{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {preview.map((j, i) => (
+                      <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#f8f9fa" }}>
+                        <td style={{ ...styles.tableCell, textAlign: "center" }}>{i + 1}</td>
+                        <td style={styles.tableCell}>{j.nombre}</td>
+                        <td style={styles.tableCell}>{j.rut}</td>
+                        <td style={styles.tableCell}>{j.fecha_nac}</td>
+                        <td style={styles.tableCell}>{j.posicion}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div style={{ display: "flex", gap: 10 }}>
+                <button style={{ ...styles.btn, ...styles.btnGreen }} onClick={confirmarCarga}>✅ Confirmar carga</button>
+                <button style={{ ...styles.btn, ...styles.btnDanger }} onClick={cancelarPreview}>✕ Cancelar</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ============================================================
+// CITACIONES
+// ============================================================
+const Citaciones = ({ usuario, partidos, jugadores }) => {
+  const [citaciones, setCitaciones] = useState({});
+  const [numeros, setNumeros] = useState({});
+  const [partidoSel, setPartidoSel] = useState(null);
+  const [nominaView, setNominaView] = useState(null);
+
+  const misPartidos = partidos.filter(p =>
+    p.categoriaId === usuario.categoriaId &&
+    (p.local === usuario.equipo || p.visita === usuario.equipo)
+  );
+
+  const key = `${usuario.equipo}-${usuario.categoriaId}`;
+  const listaJugadores = jugadores[key] || [];
+
+  const toggleCitado = (partidoId, jugadorId) => {
+    setCitaciones(prev => {
+      const curr = prev[partidoId] || [];
+      const exists = curr.includes(jugadorId);
+      return { ...prev, [partidoId]: exists ? curr.filter(id => id !== jugadorId) : [...curr, jugadorId] };
+    });
+  };
+
+  const setNumero = (partidoId, jugadorId, num) => {
+    setNumeros(prev => ({ ...prev, [`${partidoId}-${jugadorId}`]: num }));
+  };
+
+  const generarNomina = (partido) => {
+    const citados = (citaciones[partido.id] || []).map(jid => {
+      const j = listaJugadores.find(jj => jj.id === jid);
+      return { ...j, numero: numeros[`${partido.id}-${jid}`] || "" };
+    }).sort((a, b) => (parseInt(a.numero) || 99) - (parseInt(b.numero) || 99));
+    setNominaView({ partido, citados });
+  };
+
+  if (nominaView) {
+    const { partido, citados } = nominaView;
+    return (
+      <div>
+        <button style={{ ...styles.btn, ...styles.btnPrimary, marginBottom: 16 }} onClick={() => setNominaView(null)}>← Volver</button>
+        <div style={{ ...styles.card, border: `3px solid ${COLORS.primary}` }} id="nomina-print">
+          <div style={{ textAlign: "center", borderBottom: `2px solid ${COLORS.primary}`, paddingBottom: 16, marginBottom: 16 }}>
+            <div style={{ fontSize: 24, fontWeight: "bold", color: COLORS.primary }}>🏐 NÓMINA OFICIAL</div>
+            <div style={{ fontSize: 14, color: COLORS.textLight }}>Liga de Voleibol — Asociación de Chiloé 2026</div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+            <div><b>Equipo:</b> {usuario.equipo}</div>
+            <div><b>Categoría:</b> {partido.categoriaId.toUpperCase()}</div>
+            <div><b>Partido:</b> {partido.local} vs {partido.visita}</div>
+            <div><b>Fecha:</b> {etiquetaFecha(partido)}</div>
+            <div><b>Hora:</b> {partido.hora}</div>
+            <div><b>Sede:</b> {partido.sede}</div>
+          </div>
+          <table style={{ width: "100%", borderCollapse: "collapse", border: `1px solid ${COLORS.primary}` }}>
+            <thead>
+              <tr style={{ background: COLORS.primary, color: "#fff" }}>
+                <th style={{ padding: 8 }}>N°</th>
+                <th style={{ padding: 8, textAlign: "left" }}>Nombre</th>
+                <th style={{ padding: 8 }}>RUT</th>
+                <th style={{ padding: 8 }}>Firma</th>
+              </tr>
+            </thead>
+            <tbody>
+              {citados.map((j, i) => (
+                <tr key={j.id} style={{ background: i % 2 === 0 ? "#f8f9fa" : "#fff" }}>
+                  <td style={{ padding: 8, textAlign: "center", fontWeight: "bold" }}>{j.numero || "-"}</td>
+                  <td style={{ padding: 8 }}>{j.nombre}</td>
+                  <td style={{ padding: 8 }}>{j.rut}</td>
+                  <td style={{ padding: 8, width: 100 }}></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div style={{ marginTop: 20, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            <div style={{ borderTop: `1px solid ${COLORS.primary}`, paddingTop: 8, textAlign: "center" }}>Firma Director Técnico</div>
+            <div style={{ borderTop: `1px solid ${COLORS.primary}`, paddingTop: 8, textAlign: "center" }}>Firma Árbitro</div>
+          </div>
+        </div>
+        <button style={{ ...styles.btn, ...styles.btnGreen, marginTop: 12 }} onClick={() => window.print()}>🖨️ Imprimir Nómina</button>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h3 style={{ color: COLORS.primary, margin: "0 0 16px" }}>📋 Citaciones por Partido</h3>
+      {misPartidos.length === 0 && <div style={{ ...styles.card, textAlign: "center", color: COLORS.textLight }}>No hay partidos programados aún.</div>}
+      {misPartidos.map(p => (
+        <div key={p.id} style={styles.card}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+            <div>
+              <div style={{ fontWeight: "bold", fontSize: 15 }}>{p.local} vs {p.visita}</div>
+              <div style={{ fontSize: 12, color: COLORS.textLight }}>{etiquetaFecha(p)} — {p.hora} — {p.sede}</div>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button style={{ ...styles.btn, ...styles.btnPrimary, padding: "8px 14px", fontSize: 12 }} onClick={() => setPartidoSel(partidoSel === p.id ? null : p.id)}>
+                {partidoSel === p.id ? "Cerrar" : "✏️ Citar"}
+              </button>
+              {(citaciones[p.id] || []).length > 0 && (
+                <button style={{ ...styles.btn, ...styles.btnGreen, padding: "8px 14px", fontSize: 12 }} onClick={() => generarNomina(p)}>📄 Nómina</button>
+              )}
+            </div>
+          </div>
+          <div style={{ fontSize: 12, color: COLORS.textLight }}>Citados: {(citaciones[p.id] || []).length} jugadores</div>
+          {partidoSel === p.id && (
+            <div style={{ marginTop: 14 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr>
+                    <th style={styles.tableHeader}>Citar</th>
+                    <th style={styles.tableHeader}>Jugador</th>
+                    <th style={styles.tableHeader}>N° Camiseta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listaJugadores.map(j => {
+                    const citado = (citaciones[p.id] || []).includes(j.id);
+                    return (
+                      <tr key={j.id} style={{ background: citado ? "#f0fff4" : "#fff" }}>
+                        <td style={{ ...styles.tableCell, textAlign: "center" }}>
+                          <input type="checkbox" checked={citado} onChange={() => toggleCitado(p.id, j.id)} style={{ transform: "scale(1.3)" }} />
+                        </td>
+                        <td style={styles.tableCell}>{j.nombre}</td>
+                        <td style={styles.tableCell}>
+                          {citado && (
+                            <input type="number" min="1" max="99" placeholder="N°" value={numeros[`${p.id}-${j.id}`] || ""} onChange={e => setNumero(p.id, j.id, e.target.value)}
+                              style={{ width: 60, padding: "4px 8px", borderRadius: 6, border: "1px solid #ddd", fontSize: 13 }} />
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {listaJugadores.length === 0 && (
+                    <tr><td colSpan={3} style={{ ...styles.tableCell, textAlign: "center", color: COLORS.textLight }}>Primero registra jugadores en "Nómina"</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ============================================================
+// PANEL ÁRBITRO
+// ============================================================
+const PanelArbitro = ({ usuario, partidos, setPartidos, jugadores }) => {
+  const [resultados, setResultados] = useState({});
+
+  const misPartidos = partidos.filter(p => p.arbitro === usuario.nombre);
+
+  const guardarResultado = (partidoId) => {
+    const res = resultados[partidoId];
+    if (!res || !res.match(/^\d+-\d+$/)) return alert("Formato incorrecto. Use: 3-1");
+    setPartidos(prev => prev.map(p => p.id === partidoId ? { ...p, resultado: res } : p));
+  };
+
+  return (
+    <div>
+      <h3 style={{ color: COLORS.primary, margin: "0 0 16px" }}>🧑‍⚖️ Panel de Árbitro — {usuario.nombre}</h3>
+      {misPartidos.length === 0 && <div style={{ ...styles.card, textAlign: "center", color: COLORS.textLight, padding: 40 }}>No tienes partidos asignados aún.</div>}
+      {misPartidos.map(p => (
+        <div key={p.id} style={styles.card}>
+          <div style={{ fontWeight: "bold", fontSize: 15, marginBottom: 4 }}>{p.local} vs {p.visita}</div>
+          <div style={{ fontSize: 12, color: COLORS.textLight, marginBottom: 12 }}>{etiquetaFecha(p)} — {p.hora} — {p.sede}</div>
+          {p.resultado ? (
+            <div style={{ background: "#f0fff4", padding: 10, borderRadius: 8, fontWeight: "bold", color: COLORS.success }}>
+              ✅ Resultado: {p.resultado}
+            </div>
+          ) : (
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <input placeholder="Ej: 3-1" value={resultados[p.id] || ""} onChange={e => setResultados(prev => ({ ...prev, [p.id]: e.target.value }))}
+                style={{ ...styles.input, width: 100, marginBottom: 0 }} />
+              <button style={{ ...styles.btn, ...styles.btnGreen }} onClick={() => guardarResultado(p.id)}>Guardar</button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+
+// ============================================================
+// EDITOR DE FIXTURE (Admin)
+// ============================================================
+const EditorFixture = ({ partidos, setPartidos }) => {
+  const [catSel, setCatSel] = useState("d-u12");
+  const [editando, setEditando] = useState(null); // id del partido en edición
+  const [form, setForm] = useState({});
+  const [filtroFecha, setFiltroFecha] = useState("");
+
+  const todasCats = [...CATEGORIAS.damas, ...CATEGORIAS.varones];
+  const partsCat = partidos
+    .filter(p => p.categoriaId === catSel)
+    .filter(p => filtroFecha === "" || String(p.fechaNum) === filtroFecha || p.fecha === filtroFecha)
+    .sort((a,b) => {
+      const fa = a.fecha || `z${String(a.fechaNum||0).padStart(4,"0")}`;
+      const fb = b.fecha || `z${String(b.fechaNum||0).padStart(4,"0")}`;
+      if (fa !== fb) return fa.localeCompare(fb);
+      return (a.hora||"").localeCompare(b.hora||"");
+    });
+
+  // Fechas únicas de la categoría
+  const fechasUnicas = [...new Set(
+    partidos.filter(p=>p.categoriaId===catSel).map(p=>p.fecha||`F${p.fechaNum}`)
+  )].sort();
+
+  const iniciarEdicion = (p) => {
+    setEditando(p.id);
+    setForm({
+      fecha: p.fecha || "",
+      fechaNum: p.fechaNum || "",
+      hora: p.hora || "10:00",
+      sede: p.sede || "",
+      local: p.local || "",
+      visita: p.visita || "",
+      arbitro: p.arbitro || "",
+    });
+  };
+
+  const guardar = () => {
+    setPartidos(prev => prev.map(p => {
+      if (p.id !== editando) return p;
+      return {
+        ...p,
+        fecha: form.fecha || null,
+        fechaNum: form.fechaNum ? parseInt(form.fechaNum) : p.fechaNum,
+        hora: form.hora,
+        sede: form.sede,
+        local: form.local,
+        visita: form.visita,
+        arbitro: form.arbitro,
+      };
+    }));
+    setEditando(null);
+  };
+
+  const eliminar = (id) => {
+    if (!window.confirm("¿Eliminar este partido?")) return;
+    setPartidos(prev => prev.filter(p => p.id !== id));
+  };
+
+  const moverFecha = (id, delta) => {
+    setPartidos(prev => prev.map(p => {
+      if (p.id !== id) return p;
+      return { ...p, fechaNum: Math.max(1, (p.fechaNum||1) + delta) };
+    }));
+  };
+
+  // Agrupar por fecha para mostrar resumen
+  const grupos = {};
+  partsCat.forEach(p => {
+    const k = p.fecha || `Fecha ${p.fechaNum}`;
+    if (!grupos[k]) grupos[k] = [];
+    grupos[k].push(p);
+  });
+
+  return (
+    <div>
+      <h3 style={{ color: COLORS.primary, margin: "0 0 16px" }}>✏️ Editor de Fixture</h3>
+
+      {/* Selector categoría */}
+      <div style={{ display:"flex", gap:10, marginBottom:14, flexWrap:"wrap" }}>
+        <div style={{ flex:1 }}>
+          <label style={styles.label}>Categoría</label>
+          <select style={styles.input} value={catSel} onChange={e=>{setCatSel(e.target.value);setFiltroFecha("");}}>
+            {todasCats.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </select>
+        </div>
+        <div style={{ flex:1 }}>
+          <label style={styles.label}>Filtrar por fecha</label>
+          <select style={styles.input} value={filtroFecha} onChange={e=>setFiltroFecha(e.target.value)}>
+            <option value="">Todas las fechas</option>
+            {fechasUnicas.map(f=><option key={f} value={f.startsWith("F") ? f.replace("F","") : f}>{f}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {/* Resumen de fechas */}
+      <div style={{ marginBottom:16, display:"flex", gap:8, flexWrap:"wrap" }}>
+        {Object.entries(grupos).map(([fecha, parts]) => {
+          const equipos = {};
+          parts.forEach(p=>{equipos[p.local]=(equipos[p.local]||0)+1;equipos[p.visita]=(equipos[p.visita]||0)+1;});
+          const min = Math.min(...Object.values(equipos));
+          const color = parts.length < 6 ? "#fee" : min < 2 ? "#fffbeb" : "#f0fff4";
+          const borderColor = parts.length < 6 ? COLORS.accent : min < 2 ? "#e8b923" : COLORS.success;
+          return (
+            <div key={fecha} style={{ padding:"6px 12px", background:color, border:`1px solid ${borderColor}`,
+              borderRadius:8, fontSize:12, cursor:"pointer" }}
+              onClick={()=>setFiltroFecha(fecha.startsWith("Fecha ") ? fecha.replace("Fecha ","") : fecha)}>
+              <div style={{ fontWeight:"bold" }}>{fecha}</div>
+              <div>{parts.length} partidos · min {min} c/equipo</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Lista de partidos */}
+      {partsCat.map(p => (
+        <div key={p.id} style={{ ...styles.card, padding:12, marginBottom:8,
+          border: editando===p.id ? `2px solid ${COLORS.secondary}` : "1px solid #eee" }}>
+
+          {editando === p.id ? (
+            // MODO EDICIÓN
+            <div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:8 }}>
+                <div>
+                  <label style={styles.label}>N° Fecha</label>
+                  <input style={styles.input} type="number" value={form.fechaNum}
+                    onChange={e=>setForm(f=>({...f,fechaNum:e.target.value}))} />
+                </div>
+                <div>
+                  <label style={styles.label}>Fecha calendario (opcional)</label>
+                  <input style={styles.input} type="date" value={form.fecha}
+                    onChange={e=>setForm(f=>({...f,fecha:e.target.value}))} />
+                </div>
+                <div>
+                  <label style={styles.label}>Hora</label>
+                  <input style={styles.input} type="time" value={form.hora}
+                    onChange={e=>setForm(f=>({...f,hora:e.target.value}))} />
+                </div>
+                <div>
+                  <label style={styles.label}>Sede</label>
+                  <input style={styles.input} value={form.sede}
+                    onChange={e=>setForm(f=>({...f,sede:e.target.value}))} />
+                </div>
+                <div>
+                  <label style={styles.label}>Local</label>
+                  <input style={styles.input} value={form.local}
+                    onChange={e=>setForm(f=>({...f,local:e.target.value}))} />
+                </div>
+                <div>
+                  <label style={styles.label}>Visita</label>
+                  <input style={styles.input} value={form.visita}
+                    onChange={e=>setForm(f=>({...f,visita:e.target.value}))} />
+                </div>
+                <div>
+                  <label style={styles.label}>Árbitro</label>
+                  <input style={styles.input} value={form.arbitro}
+                    onChange={e=>setForm(f=>({...f,arbitro:e.target.value}))} />
+                </div>
+              </div>
+              <div style={{ display:"flex", gap:8 }}>
+                <button style={{ ...styles.btn, ...styles.btnGreen }} onClick={guardar}>✅ Guardar</button>
+                <button style={{ ...styles.btn, background:"#eee", color:"#333" }} onClick={()=>setEditando(null)}>Cancelar</button>
+              </div>
+            </div>
+          ) : (
+            // MODO VISTA
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:8 }}>
+              <div>
+                <div style={{ fontWeight:"bold", fontSize:14 }}>{p.local} vs {p.visita}</div>
+                <div style={{ fontSize:12, color:COLORS.textLight }}>
+                  {p.fecha ? p.fecha : `Fecha ${p.fechaNum}`} · {p.hora} · {p.sede}
+                  {p.resultado && <span style={{ marginLeft:8, color:COLORS.success, fontWeight:"bold" }}>✓ {p.resultado}</span>}
+                </div>
+              </div>
+              <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+                <button title="Mover a fecha anterior"
+                  style={{ ...styles.btn, padding:"4px 8px", fontSize:12, background:"#f0f4f8", color:COLORS.primary }}
+                  onClick={()=>moverFecha(p.id,-1)}>◀ F{(p.fechaNum||1)-1}</button>
+                <button title="Mover a fecha siguiente"
+                  style={{ ...styles.btn, padding:"4px 8px", fontSize:12, background:"#f0f4f8", color:COLORS.primary }}
+                  onClick={()=>moverFecha(p.id,1)}>F{(p.fechaNum||1)+1} ▶</button>
+                <button style={{ ...styles.btn, ...styles.btnPrimary, padding:"4px 10px", fontSize:12 }}
+                  onClick={()=>iniciarEdicion(p)}>✏️ Editar</button>
+                <button style={{ ...styles.btn, ...styles.btnDanger, padding:"4px 10px", fontSize:12 }}
+                  onClick={()=>eliminar(p.id)}>✕</button>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {partsCat.length === 0 && (
+        <div style={{ textAlign:"center", padding:40, color:COLORS.textLight }}>
+          No hay partidos para esta categoría/fecha.
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ============================================================
+// PANEL ADMIN
+// ============================================================
+const PanelAdmin = ({ partidos, setPartidos, jugadores }) => {
+  const [tab, setTab] = useState("partidos");
+  const [nuevoPartido, setNuevoPartido] = useState({ categoriaId: "d-u12", fecha: "", hora: "", sede: "", local: "", visita: "", arbitro: "" });
+  const [editando, setEditando] = useState(null);
+
+  const todasCats = [...CATEGORIAS.damas, ...CATEGORIAS.varones];
+
+  const agregarPartido = () => {
+    if (!nuevoPartido.fecha || !nuevoPartido.local || !nuevoPartido.visita) return alert("Completa fecha, local y visita");
+    const nuevo = { ...nuevoPartido, id: `p${Date.now()}`, resultado: null };
+    setPartidos(prev => [...prev, nuevo]);
+    setNuevoPartido({ categoriaId: "d-u12", fecha: "", hora: "", sede: "", local: "", visita: "", arbitro: "" });
+  };
+
+  const actualizarArbitro = (id, arbitro) => {
+    setPartidos(prev => prev.map(p => p.id === id ? { ...p, arbitro } : p));
+  };
+
+  const actualizarResultado = (id, resultado) => {
+    setPartidos(prev => prev.map(p => p.id === id ? { ...p, resultado } : p));
+  };
+
+  return (
+    <div>
+      <h3 style={{ color: COLORS.primary, margin: "0 0 16px" }}>🛡️ Panel Administrador</h3>
+      <div style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: `2px solid #eee`, flexWrap: "wrap" }}>
+        {[["partidos","📅 Partidos"],["editor","✏️ Editar Fixture"],["nuevo","➕ Nuevo Partido"],["equipos","🏐 Equipos"],["jugadores","👥 Jugadores"]].map(([id, label]) => (
+          <button key={id} style={{ ...styles.tab, ...(tab === id ? styles.tabActive : {}) }} onClick={() => setTab(id)}>{label}</button>
+        ))}
+      </div>
+
+      {tab === "partidos" && (
+        <div>
+          {todasCats.map(cat => {
+            const pCat = partidos.filter(p => p.categoriaId === cat.id);
+            if (pCat.length === 0) return null;
+            return (
+              <div key={cat.id} style={styles.card}>
+                <h4 style={{ margin: "0 0 12px", color: cat.rama === "Damas" ? COLORS.damas : COLORS.varones }}>{cat.nombre}</h4>
+                {pCat.map(p => (
+                  <div key={p.id} style={{ padding: "10px 0", borderBottom: "1px solid #eee" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                      <div>
+                        <div style={{ fontWeight: "bold" }}>{p.local} vs {p.visita}</div>
+                        <div style={{ fontSize: 12, color: COLORS.textLight }}>{formatFecha(p.fecha)} {p.hora} — {p.sede}</div>
+                      </div>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                        <input placeholder="Árbitro" value={p.arbitro} onChange={e => actualizarArbitro(p.id, e.target.value)}
+                          style={{ ...styles.input, width: 130, marginBottom: 0, fontSize: 12 }} />
+                        <input placeholder="Resultado 3-1" value={p.resultado || ""} onChange={e => actualizarResultado(p.id, e.target.value)}
+                          style={{ ...styles.input, width: 100, marginBottom: 0, fontSize: 12 }} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {tab === "nuevo" && (
+        <div style={styles.card}>
+          <h4 style={{ margin: "0 0 14px", color: COLORS.primary }}>Agregar Nuevo Partido</h4>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div>
+              <label style={styles.label}>Categoría</label>
+              <select style={styles.input} value={nuevoPartido.categoriaId} onChange={e => setNuevoPartido(p => ({ ...p, categoriaId: e.target.value }))}>
+                {todasCats.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={styles.label}>Fecha</label>
+              <input style={styles.input} type="date" value={nuevoPartido.fecha} onChange={e => setNuevoPartido(p => ({ ...p, fecha: e.target.value }))} />
+            </div>
+            <div>
+              <label style={styles.label}>Hora</label>
+              <input style={styles.input} type="time" value={nuevoPartido.hora} onChange={e => setNuevoPartido(p => ({ ...p, hora: e.target.value }))} />
+            </div>
+            <div>
+              <label style={styles.label}>Sede</label>
+              <input style={styles.input} value={nuevoPartido.sede} placeholder="Nombre del gimnasio" onChange={e => setNuevoPartido(p => ({ ...p, sede: e.target.value }))} />
+            </div>
+            <div>
+              <label style={styles.label}>Equipo Local</label>
+              <input style={styles.input} value={nuevoPartido.local} placeholder="Equipo local" onChange={e => setNuevoPartido(p => ({ ...p, local: e.target.value }))} />
+            </div>
+            <div>
+              <label style={styles.label}>Equipo Visita</label>
+              <input style={styles.input} value={nuevoPartido.visita} placeholder="Equipo visita" onChange={e => setNuevoPartido(p => ({ ...p, visita: e.target.value }))} />
+            </div>
+            <div>
+              <label style={styles.label}>Árbitro</label>
+              <input style={styles.input} value={nuevoPartido.arbitro} placeholder="Nombre del árbitro" onChange={e => setNuevoPartido(p => ({ ...p, arbitro: e.target.value }))} />
+            </div>
+          </div>
+          <button style={{ ...styles.btn, ...styles.btnSecondary }} onClick={agregarPartido}>➕ Agregar Partido</button>
+        </div>
+      )}
+
+      {tab === "editor" && (
+        <EditorFixture partidos={partidos} setPartidos={setPartidos} />
+      )}
+      {tab === "equipos" && (
+        <div style={styles.card}>
+          <h4 style={{ margin: "0 0 14px", color: COLORS.primary }}>Equipos por Categoría</h4>
+          {todasCats.map(cat => (
+            <div key={cat.id} style={{ marginBottom: 20 }}>
+              <div style={{ fontWeight: "bold", color: cat.rama === "Damas" ? COLORS.damas : COLORS.varones, marginBottom: 8, fontSize: 15 }}>{cat.nombre}</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {(EQUIPOS_INICIALES[cat.id] || []).map((e, i) => (
+                  <span key={e} style={{ ...styles.badge, background: "#f0f4f8", color: COLORS.primary, border: "1px solid #ddd" }}>
+                    {i + 1}. {e}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {tab === "jugadores" && (
+        <GestionJugadores
+          usuario={{ rol: "admin", nombre: "Administrador" }}
+          jugadores={jugadores}
+          setJugadores={setJugadores}
+        />
+      )}
+    </div>
+  );
+};
+
+// ============================================================
+// APP PRINCIPAL
+// ============================================================
+function App() {
+  const [usuario, setUsuario] = useState(null);
+  const [partidos, setPartidos] = useState(PARTIDOS_INICIALES);
+  const [jugadores, setJugadores] = useState({});
+  const [categoriaActiva, setCategoriaActiva] = useState("d-u12");
+  const [vistaActiva, setVistaActiva] = useState("fixture");
+
+  const todasCats = [...CATEGORIAS.damas, ...CATEGORIAS.varones];
+
+  if (!usuario) {
+    // Acceso público automático
+    const handlePublico = () => setUsuario({ rol: "publico", nombre: "Visitante" });
+    return (
+      <div>
+        <Login onLogin={setUsuario} />
+        <div style={{ position: "fixed", bottom: 20, left: "50%", transform: "translateX(-50%)" }}>
+          <button style={{ ...styles.btn, background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)" }} onClick={handlePublico}>
+            👁️ Ver como público
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const navItems = () => {
+    const base = [["fixture","📅 Fixture"],["tabla","📊 Tabla"]];
+    if (usuario.rol === "admin") return [...base, ["admin","🛡️ Admin"]];
+    if (usuario.rol === "club") return [...base, ["jugadores","👥 Nómina"],["citaciones","📋 Citaciones"]];
+    if (usuario.rol === "arbitro") return [...base, ["arbitro","🧑‍⚖️ Mis Partidos"]];
+    return base;
+  };
+
+  return (
+    <div style={styles.app}>
+      {/* HEADER */}
+      <div style={styles.header}>
+        <div>
+          <div style={styles.logo}>🏐 Liga Voley Chiloé</div>
+          <div style={styles.subLogo}>Asociación de Chiloé 2026</div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>
+            {usuario.rol === "admin" ? "🛡️" : usuario.rol === "club" ? "🏐" : usuario.rol === "arbitro" ? "🧑‍⚖️" : "👁️"} {usuario.nombre}
+          </span>
+          <button style={{ ...styles.btn, background: "rgba(255,255,255,0.1)", color: "#fff", padding: "6px 12px", fontSize: 12 }} onClick={() => setUsuario(null)}>Salir</button>
+        </div>
+      </div>
+
+      <div style={styles.main}>
+        {/* SELECTOR CATEGORÍA */}
+        <div style={{ ...styles.card, padding: 12, marginBottom: 12 }}>
+          <div style={{ fontSize: 11, fontWeight: "bold", color: COLORS.textLight, marginBottom: 8, textTransform: "uppercase" }}>Categoría</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {todasCats.map(cat => (
+              <button key={cat.id} onClick={() => setCategoriaActiva(cat.id)}
+                style={{ ...styles.btn, padding: "6px 12px", fontSize: 12,
+                  background: categoriaActiva === cat.id ? (cat.rama === "Damas" ? COLORS.damas : COLORS.varones) : "#f0f4f8",
+                  color: categoriaActiva === cat.id ? "#fff" : COLORS.text }}>
+                {cat.nombre}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* NAVEGACIÓN */}
+        <div style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: `2px solid rgba(255,255,255,0.15)`, flexWrap: "wrap" }}>
+          {navItems().map(([id, label]) => (
+            <button key={id} onClick={() => setVistaActiva(id)}
+              style={{ ...styles.tab, color: vistaActiva === id ? COLORS.secondary : "rgba(255,255,255,0.6)",
+                borderBottom: vistaActiva === id ? `3px solid ${COLORS.secondary}` : "3px solid transparent" }}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* CONTENIDO */}
+        {vistaActiva === "fixture" && <VistaFixture partidos={partidos} categoriaActiva={categoriaActiva} />}
+        {vistaActiva === "tabla" && <TablaPosiciones partidos={partidos} categoriaActiva={categoriaActiva} />}
+        {vistaActiva === "admin" && usuario.rol === "admin" && <PanelAdmin partidos={partidos} setPartidos={setPartidos} jugadores={jugadores} />}
+        {vistaActiva === "jugadores" && usuario.rol === "club" && <GestionJugadores usuario={usuario} jugadores={jugadores} setJugadores={setJugadores} />}
+        {vistaActiva === "citaciones" && usuario.rol === "club" && <Citaciones usuario={usuario} partidos={partidos} jugadores={jugadores} />}
+        {vistaActiva === "arbitro" && usuario.rol === "arbitro" && <PanelArbitro usuario={usuario} partidos={partidos} setPartidos={setPartidos} jugadores={jugadores} />}
+      </div>
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
